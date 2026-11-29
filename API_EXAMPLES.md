@@ -1,30 +1,28 @@
-# 🧪 API Examples & Testing
+# Примеры API вызовов для голосового помощника
 
-## Test Whisper Small (STT)
+## 📋 Обзор сервисов
 
-### 1. Generate test audio and send to Whisper
+| Сервис | Порт | URL | Описание |
+|--------|------|-----|----------|
+| **Whisper Small** (STT) | 8080 | `http://localhost:8080` | Распознавание речи в текст |
+| **Piper TTS** (TTS) | 9001 | `http://localhost:9001` | Синтез текста в речь |
+| **LMStudio** (LLM) | 1234 | `http://YOUR_IP:1234` | Локальная нейросеть |
 
-```bash
-# Create a simple test using ffmpeg
-echo "Hello world, this is a test" | \
-  ffmpeg -f lavfi -i "sine=frequency=440:duration=2" -acodec pcm_s16le pipe:1 > test_audio.wav
+---
 
-# Send to Whisper (requires base64 encoding)
-base64 test_audio.wav | curl -X POST http://localhost:8080/v1/audio/transcriptions \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "ggml-small.en.bin",
-    "audio": "<BASE64_AUDIO_HERE>"
-  }'
+## 🔊 STT - Whisper Small (Распознавание речи)
+
+### API Endpoint
+```
+POST http://localhost:8080/v1/audio/transcriptions
 ```
 
-### 2. Using Python script
-
+### Пример запроса (Python)
 ```python
 import requests
 import base64
 
-# Read audio file
+# Загрузите аудиофайл
 with open('test_audio.wav', 'rb') as f:
     audio_data = base64.b64encode(f.read()).decode()
 
@@ -32,49 +30,102 @@ response = requests.post(
     'http://localhost:8080/v1/audio/transcriptions',
     json={
         "model": "ggml-small.en.bin",
-        "audio": audio_data
+        "audio": audio_data,
+        "language": "en"  # или "ru" для русского
     }
 )
 
 print(response.json())
+# {'text': 'Привет джарвис, что такое искусственный интеллект?'}
 ```
+
+### Пример запроса (cURL)
+```bash
+curl -X POST http://localhost:8080/v1/audio/transcriptions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "ggml-small.en.bin",
+    "audio": "<base64_encoded_audio>",
+    "language": "en"
+  }'
+```
+
+### Параметры
+| Параметр | Тип | Описание |
+|----------|-----|----------|
+| `model` | string | Имя модели (например, `ggml-small.en.bin`) |
+| `audio` | base64 | Базовая кодировка аудиофайла |
+| `language` | string | Язык: `en`, `ru`, `de`, и т.д. |
 
 ---
 
-## Test Piper TTS (TTS)
+## 🧠 LLM - LMStudio (Нейросеть)
 
-### 1. Basic request
-
-```bash
-curl -X POST http://localhost:9001/tts \
-  -H "Content-Type: application/json" \
-  -d '{
-    "text": "Hello world! This is a test.",
-    "voice": "en_US-lessac-medium",
-    "speed": 1.0,
-    "pitch": 1.0
-  }' | base64 -d > output.wav
-
-# Play the audio
-ffplay output.wav
+### API Endpoint
+```
+POST http://YOUR_IP:1234/v1/chat/completions
 ```
 
-### 2. Russian voice
+### Пример запроса (Python)
+```python
+import requests
 
-```bash
-curl -X POST http://localhost:9001/tts \
-  -H "Content-Type: application/json" \
-  -d '{
-    "text": "Привет мир! Это тест.",
-    "voice": "ru_Ruslan-Ruslan",
-    "speed": 1.0
-  }' | base64 -d > russian_output.wav
+response = requests.post(
+    'http://192.168.1.144:1234/v1/chat/completions',
+    json={
+        "model": "llama3",  # или имя загруженной модели
+        "messages": [
+            {
+                "role": "system", 
+                "content": "Ты полезный голосовой помощник. Отвечай кратко и по делу."
+            },
+            {
+                "role": "user", 
+                "content": "Что такое искусственный интеллект?"
+            }
+        ],
+        "temperature": 0.7,
+        "max_tokens": 512
+    }
+)
 
-ffplay russian_output.wav
+print(response.json())
+# {'choices': [{'message': {'content': 'Искусственный интеллект (ИИ)...'}}]}
 ```
 
-### 3. Using Python script
+### Пример запроса (cURL)
+```bash
+curl -X POST http://192.168.1.144:1234/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "llama3",
+    "messages": [
+      {"role": "system", "content": "Ты полезный голосовой помощник."},
+      {"role": "user", "content": "Что такое Docker?"}
+    ],
+    "temperature": 0.7,
+    "max_tokens": 512
+  }'
+```
 
+### Параметры
+| Параметр | Тип | Описание |
+|----------|-----|----------|
+| `model` | string | Имя модели в LMStudio |
+| `messages` | array | Массив сообщений с ролями: system, user, assistant |
+| `temperature` | number | Температура (0.0-1.0), 0.7 - хороший баланс |
+| `max_tokens` | integer | Максимальное количество токенов в ответе |
+
+---
+
+## 🗣️ TTS - Piper (Синтез речи)
+
+### API Endpoint
+```
+POST http://localhost:9001/tts
+```
+
+### Пример запроса (Python)
 ```python
 import requests
 import base64
@@ -82,191 +133,155 @@ import base64
 response = requests.post(
     'http://localhost:9001/tts',
     json={
-        "text": "Hello world!",
-        "voice": "en_US-lessac-medium"
+        "text": "Привет джарвис, я твой голосовой помощник.",
+        "voice": "en_US-lessac-medium"  # или "ru_Ruslan-Ruslan" для русского
     }
 )
 
-# Save as WAV
-with open('output.wav', 'wb') as f:
-    f.write(base64.b64decode(response.content))
+# Получаем аудио в base64
+audio_data = base64.b64decode(response.content)
+
+with open('response.wav', 'wb') as f:
+    f.write(audio_data)
+
+print("Готово! Файл response.wav")
 ```
+
+### Пример запроса (cURL)
+```bash
+curl -X POST http://localhost:9001/tts \
+  -H "Content-Type: application/json" \
+  -d '{
+    "text": "Привет джарвис, я твой голосовой помощник.",
+    "voice": "en_US-lessac-medium"
+  }' | base64 -d > response.wav
+```
+
+### Параметры
+| Параметр | Тип | Описание |
+|----------|-----|----------|
+| `text` | string | Текст для синтеза речи |
+| `voice` | string | Имя голоса: `en_US-lessac-medium`, `ru_Ruslan-Ruslan` |
 
 ---
 
-## Test LMStudio (LLM)
+## 🔄 Полный пайплайн (STT → LLM → TTS)
 
-### 1. Basic chat completion
-
-```bash
-curl -X POST http://192.168.1.144:1234/v1/chat/completions \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "llama3",
-    "messages": [
-      {
-        "role": "system",
-        "content": "Ты полезный голосовой помощник."
-      },
-      {
-        "role": "user",
-        "content": "Привет, как дела?"
-      }
-    ],
-    "temperature": 0.7,
-    "max_tokens": 512
-  }'
-```
-
-### 2. Complex conversation
-
-```bash
-curl -X POST http://192.168.1.144:1234/v1/chat/completions \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "llama3",
-    "messages": [
-      {"role": "system", "content": "Ты опытный программист. Помогай с кодом."},
-      {"role": "user", "content": "Как написать функцию на Python?"},
-      {"role": "assistant", "content": "Вот пример функции..."},
-      {"role": "user", "content": "А как добавить обработку ошибок?"}
-    ]
-  }'
-```
-
-### 3. Using Python script
-
-```python
-import requests
-
-response = requests.post(
-    'http://192.168.1.144:1234/v1/chat/completions',
-    json={
-        "model": "llama3",
-        "messages": [
-            {"role": "system", "content": "Ты полезный помощник."},
-            {"role": "user", "content": "Что такое искусственный интеллект?"}
-        ]
-    }
-)
-
-print(response.json()['choices'][0]['message']['content'])
-```
-
----
-
-## Full Pipeline Test (STT → LLM → TTS)
-
-### Python script for complete flow
-
+### Python скрипт
 ```python
 import requests
 import base64
 
-# Step 1: STT - Recognize speech
-def stt(audio_file):
+# 1. STT - распознать речь
+def recognize_speech(audio_file):
     with open(audio_file, 'rb') as f:
         audio_data = base64.b64encode(f.read()).decode()
     
     response = requests.post(
         'http://localhost:8080/v1/audio/transcriptions',
-        json={"model": "ggml-small.en.bin", "audio": audio_data}
+        json={
+            "model": "ggml-small.en.bin",
+            "audio": audio_data,
+            "language": "en"
+        }
     )
     return response.json()['text']
 
-# Step 2: LLM - Get response from AI
-def llm(text):
+# 2. LLM - получить ответ
+def get_llm_response(user_text):
     response = requests.post(
         'http://192.168.1.144:1234/v1/chat/completions',
         json={
             "model": "llama3",
             "messages": [
-                {"role": "system", "content": "Ты полезный голосовой помощник."},
-                {"role": "user", "content": text}
+                {
+                    "role": "system", 
+                    "content": "Ты полезный голосовой помощник. Отвечай кратко и по делу."
+                },
+                {"role": "user", "content": user_text}
             ]
         }
     )
     return response.json()['choices'][0]['message']['content']
 
-# Step 3: TTS - Convert text to speech
-def tts(text):
+# 3. TTS - синтезировать речь
+def synthesize_speech(text):
     response = requests.post(
         'http://localhost:9001/tts',
-        json={"text": text, "voice": "en_US-lessac-medium"}
+        json={
+            "text": text,
+            "voice": "en_US-lessac-medium"
+        }
     )
     
+    audio_data = base64.b64decode(response.content)
     with open('response.wav', 'wb') as f:
-        f.write(base64.b64decode(response.content))
-    
-    return 'response.wav'
+        f.write(audio_data)
 
-# Run the pipeline
-print("🎤 Listening...")
-text = stt('test_audio.wav')
-print(f"📝 Recognized: {text}")
+# --- Использование ---
+print("🎤 Слушаю...")
+user_text = recognize_speech('test_audio.wav')
+print(f"📝 Распознано: {user_text}")
 
-print("🧠 Thinking...")
-llm_response = llm(text)
-print(f"💭 Response: {llm_response}")
+print("🧠 Думай...")
+answer = get_llm_response(user_text)
+print(f"💬 Ответ: {answer}")
 
-print("🔊 Speaking...")
-tts(llm_response)
-print("✅ Done! Check response.wav")
+print("🗣️ Говорю...")
+synthesize_speech(answer)
+print("✅ Готово! Файл response.wav")
 ```
 
 ---
 
-## Health Checks
+## 🧪 Проверка сервисов
 
-### Check Whisper Small
+### Проверка Whisper Small
 ```bash
 curl http://localhost:8080/v1/models
-# or check if service is running
-docker-compose ps whisper-small
+# Ожидается JSON с информацией о модели
 ```
 
-### Check Piper TTS
+### Проверка Piper TTS
 ```bash
 curl http://localhost:9001/health
-docker-compose ps piper-tts
+# Ожидается {"status": "ok"} или similar
 ```
 
-### Check LMStudio
+### Проверка LMStudio
 ```bash
-curl http://192.168.1.144:1234/v1/models
-# or check locally if running on same machine
-curl http://localhost:1234/v1/models
+curl http://YOUR_IP:1234/v1/models
+# Ожидается список загруженных моделей
 ```
 
 ---
 
-## Troubleshooting API Calls
+## 📊 Производительность
 
-### If you get "Model not found" in Whisper:
-```bash
-# List available models
-docker exec whisper-small ls -la /models/
+| Операция | Время (CPU) | Время (GPU) |
+|----------|-------------|-------------|
+| STT (5 сек аудио) | 3-5 секунд | 1-2 секунды |
+| TTS (100 слов) | 0.5-1 секунда | 0.3-0.5 секунды |
+| LLM (512 токенов) | 5-10 секунд | 2-4 секунды |
 
-# The model file must be named correctly (e.g., ggml-small.en.bin)
+---
+
+## 🔧 Настройка
+
+### Изменение языка STT
+В запросе к Whisper укажите `language`:
+```json
+{
+    "model": "ggml-small.en.bin",
+    "audio": "...",
+    "language": "ru"  // или "en", "de", "fr" и т.д.
+}
 ```
 
-### If Piper returns empty response:
-```bash
-# Check if voice model exists
-docker exec piper-tts ls -la /models/
+### Изменение голоса TTS
+В запросе к Piper укажите `voice`:
+- Английский: `"en_US-lessac-medium"`
+- Русский: `"ru_Ruslan-Ruslan"`
 
-# Try with different voices
-curl -X POST http://localhost:9001/tts \
-  -H "Content-Type: application/json" \
-  -d '{"text": "Test", "voice": "en_US-lessac-medium"}'
-```
-
-### If LMStudio connection fails:
-```bash
-# Check if LMStudio is running
-curl http://localhost:1234/v1/models
-
-# Check network connectivity
-ping 192.168.1.144
-telnet 192.168.1.144 1234
-```
+### Изменение IP LMStudio
+Замените `192.168.1.144` на ваш IP адрес в запросах к LLM.
