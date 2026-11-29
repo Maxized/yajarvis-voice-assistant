@@ -1,0 +1,20 @@
+{
+  "id": "voice-assistant",
+  "name": "Голосовой помощник (LLM + TTS + STT)",
+  "version": "1.0.0",
+  "description": "Интеграция с локальным LLM, STT и TTS для голосового общения. Требует Docker контейнеры: whisper-small (STT), piper-tts (TTS) и LMStudio (LLM). «Привет, джарвис», «что такое ИИ?», «расскажи про космос».",
+  "author": "Maxized",
+  "homepage": "https://github.com/Maxized/yajarvis-voice-assistant",
+  "kind": "lua",
+  "main": "main.lua",
+  "permissions": ["tools", "commands", "network", "storage"],
+  "network_allow": [
+    "localhost:8080",
+    "127.0.0.1:8080",
+    "192.168.1.144:1234"
+  ],
+  "api": 1,
+  "category": "ai",
+  "icon": "robot",
+  "provides": ["tools", "commands"]
+}
