@@ -4,52 +4,104 @@ services:
   # ============================================
   # STT (Speech-to-Text) - Whisper Small
   # ============================================
-  whisper-small:
-    image: ghcr.io/ggerganov/whisper.cpp:latest
-    container_name: ya-jarvis-stt
-    volumes:
-      - ./models/stt:/models:ro
-      - /tmp:/tmp
+  whisper-stt:
+    image: ghcr.io/ggml-whisper/whisper-cpp-server:small-en
+    container_name: ya-jarvis-whisper
+    restart: unless-stopped
     ports:
       - "8080:8080"
     environment:
-      - MODEL=ggml-small.en.bin
-    restart: unless-stopped
-    networks:
-      - ya-jarvis-network
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/v1/models"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 60s
+      - MODEL_PATH=/models/ggml-small.en.bin
+      - THREADS=4
+      - GPU_LAYERS=-1
+    volumes:
+      - ./models/whisper:/models
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+        limits:
+          cpus: '2'
+          memory: 1G
 
   # ============================================
   # TTS (Text-to-Speech) - Piper TTS
   # ============================================
   piper-tts:
-    image: ghcr.io/rhasspy/piper:latest
-    container_name: ya-jarvis-tts
-    volumes:
-      - ./models/tts:/models:ro
+    image: ghcr.io/rhasspy/piper-server:latest
+    container_name: ya-jarvis-piper-tts
+    restart: unless-stopped
     ports:
       - "9001:9001"
     environment:
-      - VOICES=en_US-lessac-medium,ru_Ruslan-Ruslan
+      - VOICES_PATH=/models/voices
+      - MODELS_PATH=/models/models
+      - THREADS=2
+    volumes:
+      - ./models/piper-voices:/models/voices
+      - ./models/piper-models:/models/models
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+        limits:
+          cpus: '2'
+          memory: 2G
+
+  # ============================================
+  # LLM (Large Language Model) - Llama3 через LMStudio
+  # ============================================
+  llama3-llm:
+    image: lmstudio/lmstudio-server:latest
+    container_name: ya-jarvis-llama3
     restart: unless-stopped
-    networks:
-      - ya-jarvis-network
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9001/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 60s
+    ports:
+      - "1234:1234"
+    environment:
+      - LMSTUDIO_MODEL_PATH=/models/llama3-8b-instruct
+      - LMSTUDIO_PORT=1234
+      - LMSTUDIO_MAX_TOKENS=4096
+    volumes:
+      - ./models/llama3-8b-instruct:/models/llama3-8b-instruct
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+        limits:
+          cpus: '4'
+          memory: 6G
 
 # ============================================
-# Network configuration
+# Полезные команды для управления сервисами
 # ============================================
-networks:
-  ya-jarvis-network:
-    driver: bridge
-    name: ya-jarvis-network
+# 
+# Запуск всех сервисов:
+#   docker-compose up -d
+# 
+# Остановка всех сервисов:
+#   docker-compose down
+# 
+# Перезапуск конкретного сервиса:
+#   docker-compose restart whisper-stt
+#   docker-compose restart piper-tts
+#   docker-compose restart llama3-llm
+# 
+# Проверка статуса сервисов:
+#   docker-compose ps
+# 
+# Просмотр логов всех сервисов:
+#   docker-compose logs -f
+# 
+# Просмотр логов конкретного сервиса:
+#   docker-compose logs whisper-stt
+#   docker-compose logs piper-tts
+#   docker-compose logs llama3-llm
