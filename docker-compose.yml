@@ -1,37 +1,34 @@
 version: '3.8'
 
 services:
-  # Whisper Small - Speech to Text (STT/SST)
+  # STT - Whisper Small (распознавание речи)
   whisper-small:
-    image: ghcr.io/ggerganov/whisper.cpp:latest
+    image: ghcr.io/ggml-org/whisper-cpp:latest
     container_name: whisper-small
     ports:
       - "8080:8080"
     volumes:
-      - ./models/whisper:/models
+      - ./models/stt:/models
     environment:
-      - HOST=0.0.0.0
-      - PORT=8080
-      - MODEL=ggml-small.en.bin  # Можно менять в зависимости от загруженной модели
+      - MODEL_PATH=/models/ggml-small.en.bin
     restart: unless-stopped
     networks:
-      - voice-network
+      - voice-assistant-network
 
-  # Piper TTS - Text to Speech (TTS)
+  # TTS - Piper (синтез речи)
   piper-tts:
-    image: piper/piper-server:latest
+    image: ghcr.io/rhasspy/piper-services:latest
     container_name: piper-tts
     ports:
       - "9001:9001"
     volumes:
-      - ./models/piper:/models
+      - ./models/tts:/models
     environment:
-      - HOST=0.0.0.0
-      - PORT=9001
+      - VOICE=en_US-lessac-medium
     restart: unless-stopped
     networks:
-      - voice-network
+      - voice-assistant-network
 
 networks:
-  voice-network:
+  voice-assistant-network:
     driver: bridge
