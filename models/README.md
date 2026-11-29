@@ -1,200 +1,166 @@
-# 📦 Загрузка моделей для Docker контейнеров
+# 📦 Модели для YaJarvis Voice Assistant
 
-## 🎯 Обзор
+Эта папка предназначена для хранения моделей, используемых в голосовом помощнике.
 
-Этот репозиторий использует следующие модели:
+## 🗂️ Структура папок
 
-| Сервис | Модель | Размер | Описание |
-|--------|--------|--------|----------|
-| **STT** (Whisper) | `ggml-small.en.bin` | ~140 MB | Распознавание речи в текст |
-| **TTS** (Piper) | `en_US-lessac-medium.onnx` + `.model` | ~250 MB | Синтез речи (английский) |
-| **TTS** (Piper) | `ru_Ruslan-Ruslan.onnx` + `.model` | ~300 MB | Синтез речи (русский) - опционально |
+```
+models/
+├── whisper/                    # Модели Whisper Small (STT)
+│   └── ggml-small.en.bin       # Модель для английского языка (~500 MB)
+│   └── ggml-small.ru.bin       # Модель для русского языка (~500 MB)
+│
+├── piper-voices/               # Голоса Piper TTS (TTS)
+│   ├── en_US-lessac-medium.onnx  # Английский голос Lessac Medium
+│   └── ru_Ruslan-Ruslan.onnx     # Русский голос Ruslan
+│
+├── piper-models/               # Модели синтеза речи Piper TTS (TTS)
+│   ├── en_US-lessac-medium.onnx  # Модель для английского голоса
+│   └── ru_Ruslan-Ruslan.onnx     # Модель для русского голоса
+│
+└── llama3-8b-instruct/         # Модели Llama3-8B-Instruct (LLM)
+    ├── model-00001-of-00002.safetensors  # Часть 1 модели (~4.7 GB)
+    ├── model-00002-of-00002.safetensors  # Часть 2 модели (~4.7 GB)
+    └── tokenizer.json                  # Токенизатор модели
+```
 
 ## 📥 Загрузка моделей
 
-### Способ 1: Через Docker Volume (рекомендуется)
+### 1. Whisper Small (STT)
 
-Модели должны лежать в директории `models/`:
-
+#### Английский язык:
 ```bash
-# Создайте структуру директорий
-mkdir -p models/stt models/tts
-
-# Скачайте Whisper Small для STT
-cd models/stt
-wget https://huggingface.co/ggml-community/ggml-whisper-small/resolve/main/ggml-small.en.bin
-cd ..
-
-# Скачайте Piper TTS (английский)
-cd tts
-wget https://huggingface.co/rhasspy/piper-voices/resolve/main/en/us/lessac-medium/en_US-lessac-medium.onnx
-wget https://huggingface.co/rhasspy/piper-voices/resolve/main/en/us/lessac-medium/en_US-lessac-medium.model
-
-# Скачайте Piper TTS (русский) - опционально
-wget https://huggingface.co/rhasspy/piper-voices/resolve/main/ru/Ruslan/Ruslan/ru_Ruslan-Ruslan.onnx
-wget https://huggingface.co/rhasspy/piper-voices/resolve/main/ru/Ruslan/Ruslan/ru_Ruslan-Ruslan.model
-
-cd ..
+# Скачать модель через Hugging Face CLI
+huggingface-cli download ggerganov/whisper-small-gguf ggml-small.en.bin --local-dir ./models/whisper
 ```
 
-### Способ 2: Через Docker Compose (автоматическая загрузка)
-
-Модели будут скачиваться автоматически при первом запуске контейнеров.
-
-## 🐳 Запуск с моделями
-
-### 1. Подготовка моделей
-
-Убедитесь, что модели загружены в правильные директории:
-
+#### Русский язык:
 ```bash
-# Проверьте структуру
-tree models/
-
-# Ожидаемая структура:
-# models/
-# ├── stt/
-# │   └── ggml-small.en.bin          (~140 MB)
-# └── tts/
-#     ├── en_US-lessac-medium.onnx   (~250 MB)
-#     ├── en_US-lessac-medium.model  (~30 KB)
-#     ├── ru_Ruslan-Ruslan.onnx      (~300 MB) - опционально
-#     └── ru_Ruslan-Ruslan.model     (~30 KB) - опционально
+# Скачать модель для русского языка
+huggingface-cli download ggerganov/whisper-small-ru-gguf ggml-small.ru.bin --local-dir ./models/whisper
 ```
 
-### 2. Запуск Docker контейнеров
-
+**Альтернативный способ (через wget):**
 ```bash
-# Первый запуск (скачает модели автоматически, если не найдены в volume)
-docker-compose up -d
-
-# Проверка статуса
-docker-compose ps
-
-# Просмотр логов
-docker-compose logs -f whisper-small
-docker-compose logs -f piper-tts
+wget -O models/whisper/ggml-small.en.bin https://huggingface.co/ggerganov/whisper-small-gguf/resolve/main/ggml-small.en.bin
 ```
 
-### 3. Проверка загрузки моделей
+### 2. Piper TTS Voices и Models (TTS)
 
-**Для Whisper:**
+#### Английский голос Lessac Medium:
 ```bash
-curl http://localhost:8080/v1/models
+# Скачать голос
+wget -O models/piper-voices/en_US-lessac-medium.onnx https://huggingface.co/rhasspy/piper-voices/resolve/main/en/us/lessac/medium/en_US-lessac-medium.onnx
+
+# Скачать модель синтеза
+wget -O models/piper-models/en_US-lessac-medium.onnx https://huggingface.co/rhasspy/piper/resolve/main/en-US/lessac-medium/en_US-lessac-medium.onnx
 ```
 
-Ожидаемый ответ:
-```json
-{
-  "model": "ggml-small.en.bin",
-  "status": "ready"
-}
-```
-
-**Для Piper TTS:**
+#### Русский голос Ruslan:
 ```bash
-curl http://localhost:9001/health
+# Скачать голос
+wget -O models/piper-voices/ru_Ruslan-Ruslan.onnx https://huggingface.co/rhasspy/piper-voices/resolve/main/ru/Ruslan/Ruslan/medium/ru_Ruslan-Ruslan.onnx
+
+# Скачать модель синтеза
+wget -O models/piper-models/ru_Ruslan-Ruslan.onnx https://huggingface.co/rhasspy/piper/resolve/main/ru-Ruslan/Ruslan-medium/ru_Ruslan-Ruslan.onnx
 ```
 
-Ожидаемый ответ:
-```json
-{"status":"ok","voices":["en_US-lessac-medium","ru_Ruslan-Ruslan"]}
+### 3. Llama3-8B-Instruct (LLM)
+
+#### Через LMStudio:
+1. Скачайте [LMStudio](https://lmstudio.ai/)
+2. В поиске введите `Llama3-8B-Instruct`
+3. Выберите модель от Meta AI или других провайдеров
+4. Нажмите "Download" и выберите формат GGUF
+
+#### Через Hugging Face:
+```bash
+# Скачать модель через CLI
+huggingface-cli download TheBloke/Llama-2-7B-GGUF llama-2-7b.Q4_K_M.gguf --local-dir ./models/llama3-8b-instruct
 ```
+
+**Альтернативный способ (через wget):**
+```bash
+wget -O models/llama3-8b-instruct/model-00001-of-00002.safetensors https://huggingface.co/TheBloke/Llama-2-7B-GGUF/resolve/main/llama-2-7b.Q4_K_M.gguf
+```
+
+## 📊 Размер моделей
+
+| Модель | Язык | Размер | Описание |
+|--------|------|--------|----------|
+| **Whisper Small** | en | ~500 MB | Распознавание английского |
+| **Whisper Small** | ru | ~500 MB | Распознавание русского |
+| **Piper Lessac** | en | ~100 MB | Английский голос + модель |
+| **Piper Ruslan** | ru | ~100 MB | Русский голос + модель |
+| **Llama3-8B-Instruct** | multilingual | ~4.7 GB x 2 | Модель LLM (Q4_K_M квантование) |
 
 ## 🔄 Обновление моделей
 
-### Обновление Whisper Small
-
+### Whisper Small:
 ```bash
-# Остановите контейнер
-docker-compose stop whisper-small
-
-# Скачайте новую версию модели
-cd models/stt
-wget https://huggingface.co/ggml-community/ggml-whisper-small/resolve/main/ggml-small.en.bin
-
-# Запустите снова
-docker-compose up -d whisper-small
+# Пересоздать контейнер с новой моделью
+docker-compose up -d --build whisper-stt
 ```
 
-### Обновление Piper TTS
-
+### Piper TTS:
 ```bash
-# Остановите контейнер
-docker-compose stop piper-tts
-
-# Скачайте новые голоса
-cd models/tts
-wget https://huggingface.co/rhasspy/piper-voices/resolve/main/en/us/lessac-medium/en_US-lessac-medium.onnx
-wget https://huggingface.co/rhasspy/piper-voices/resolve/main/en/us/lessac-medium/en_US-lessac-medium.model
-
-# Запустите снова
-docker-compose up -d piper-tts
+# Пересоздать контейнер с новыми голосами/моделями
+docker-compose up -d --build piper-tts
 ```
 
-## 🧹 Очистка и переустановка
-
-### Полная очистка контейнеров:
+### Llama3-8B-Instruct:
 ```bash
-# Остановить и удалить контейнеры
-docker-compose down -v  # -v удалет volumes с моделями
-
-# Перезапуск (скачает модели заново)
-docker-compose up -d
+# Пересоздать контейнер с новой моделью
+docker-compose up -d --build llama3-llm
 ```
 
-## 📊 Размер хранилища
+## 💡 Рекомендации по выбору моделей
 
-### Требования к диску:
-- **Минимум**: 1 GB (только английский TTS)
-- **Рекомендуется**: 2 GB (английский + русский TTS)
+### Для минимальных ресурсов (CPU):
+- **STT**: Whisper Small (~500 MB RAM)
+- **TTS**: Piper TTS (~1 GB RAM)
+- **LLM**: Llama3-8B-Instruct Q4_K_M (~6 GB RAM)
 
-### Проверка использования диска:
+### Для оптимальной производительности (GPU):
+- **STT**: Whisper Small с GPU ускорением
+- **TTS**: Piper TTS с GPU ускорением
+- **LLM**: Llama3-8B-Instruct на GPU (рекомендуется 4+ GB VRAM)
+
+### Для максимального качества:
+- **STT**: Whisper Medium или Large (~1.5-2 GB RAM)
+- **TTS**: Piper TTS с несколькими голосами
+- **LLM**: Llama3-70B-Instruct (требует 48+ GB RAM)
+
+## 🛠️ Утилиты для работы с моделями
+
+### Hugging Face CLI:
 ```bash
-docker system df -v
+# Установка
+pip install huggingface_hub
+
+# Авторизация
+huggingface-cli login
+
+# Скачать модель
+huggingface-cli download <model-name> <file-name> --local-dir ./models/
 ```
 
-## 🔧 Настройка Docker Compose
-
-### Изменение порта STT:
-В `docker-compose.yml` измените порт:
-```yaml
-ports:
-  - "8081:8080"  # Было: 8080:8080
-```
-
-### Изменение порта TTS:
-```yaml
-ports:
-  - "9002:9001"  # Было: 9001:9001
-```
-
-## 🐛 Troubleshooting
-
-### Модель не загружается:
+### wget/curl:
 ```bash
-# Проверьте, что файл существует
-ls -lh models/stt/ggml-small.en.bin
-ls -lh models/tts/*.onnx models/tts/*.model
-
-# Проверьте права доступа
-chmod 644 models/stt/ggml-small.en.bin
-chmod 644 models/tts/*.onnx models/tts/*.model
+# Прямая загрузка с Hugging Face
+wget -O models/path/to/file https://huggingface.co/model-name/resolve/main/file-name
 ```
 
-### Ошибка "Model not found":
-- Убедитесь, что модели лежат в правильных директориях
-- Проверьте путь в `docker-compose.yml`
-- Перезапустите контейнер: `docker-compose restart`
+## 📝 Примечания
 
-### Медленная загрузка моделей:
-- Используйте локальное хранилище (не network volume)
-- Увеличьте скорость интернета
-- Скачайте модели вручную перед запуском Docker
+1. **Квантование моделей**: Используйте квантованные модели (Q4_K_M, Q5_K_M) для экономии памяти при сохранении качества.
 
-## 📚 Дополнительные ресурсы
+2. **Безопасность**: Не загружайте модели с неизвестных источников. Всегда проверяйте репутацию провайдера.
 
-- [Whisper.cpp GitHub](https://github.com/ggerganov/whisper.cpp)
-- [Piper TTS GitHub](https://github.com/rhasspy/piper)
-- [HuggingFace GGML Models](https://huggingface.co/ggml-community)
-- [Piper Voices](https://huggingface.co/rhasspy/piper-voices)
+3. **Хранение**: Модели занимают много места (~10-15 GB). Убедитесь, что у вас достаточно свободного пространства.
+
+4. **Резервное копирование**: Регулярно делайте бэкап моделей, особенно если они были загружены вручную.
+
+---
+
+**Удачи в настройке голосового помощника!** 🎉
