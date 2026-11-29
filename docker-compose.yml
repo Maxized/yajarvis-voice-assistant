@@ -1,46 +1,55 @@
 version: '3.8'
 
 services:
-  # STT - Whisper Small для распознавания речи
+  # ============================================
+  # STT (Speech-to-Text) - Whisper Small
+  # ============================================
   whisper-small:
     image: ghcr.io/ggerganov/whisper.cpp:latest
-    container_name: whisper-small
+    container_name: ya-jarvis-stt
     volumes:
-      - ./models/stt:/models
+      - ./models/stt:/models:ro
+      - /tmp:/tmp
     ports:
       - "8080:8080"
     environment:
-      - MODEL_PATH=/models/ggml-small.en.bin
-      - LANGUAGE=en  # или ru для русского языка
-    command: >
-      serve --host 0.0.0.0 --port 8080 
-      /models/ggml-small.en.bin
-    
+      - MODEL=ggml-small.en.bin
     restart: unless-stopped
     networks:
-      - voice-assistant-network
+      - ya-jarvis-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/v1/models"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
 
-  # TTS - Piper TTS для синтеза речи
+  # ============================================
+  # TTS (Text-to-Speech) - Piper TTS
+  # ============================================
   piper-tts:
-    image: ghcr.io/rhasspy/piper-server:latest
-    container_name: piper-tts
+    image: ghcr.io/rhasspy/piper:latest
+    container_name: ya-jarvis-tts
     volumes:
-      - ./models/tts:/voices
+      - ./models/tts:/models:ro
     ports:
       - "9001:9001"
     environment:
-      - VOICES_DIR=/voices
-      - PORT=9001
-    command: >
-      piper-server --model_dir /voices 
-      --onnx_model en_US-lessac-medium.onnx 
-      --model en_US-lessac-medium.model
-      --host 0.0.0.0 --port 9001
-    
+      - VOICES=en_US-lessac-medium,ru_Ruslan-Ruslan
     restart: unless-stopped
     networks:
-      - voice-assistant-network
+      - ya-jarvis-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
 
+# ============================================
+# Network configuration
+# ============================================
 networks:
-  voice-assistant-network:
+  ya-jarvis-network:
     driver: bridge
+    name: ya-jarvis-network
