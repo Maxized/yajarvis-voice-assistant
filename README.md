@@ -1,259 +1,232 @@
-# 🎙️ YaJarvis Voice Assistant Plugin
+# 🎤 YaJarvis Voice Assistant - Плагин STT/TTS/LLM
 
-Голосовой помощник для [YaJarvis](https://github.com/newfpv/YaJarvis) с интеграцией STT (распознавание речи), LLM (интеллектуальный ответ) и TTS (синтез речи).
+## 📋 Обзор проекта
 
-## 📋 Обзор
+Этот проект представляет собой плагин для [YaJarvis](https://github.com/newfpv/YaJarvis) — голосового помощника на базе Lua. Проект добавляет поддержку трех ключевых сервисов:
 
-Этот плагин позволяет YaJarvis понимать голосовые команды, обрабатывать их через локальную нейросеть и отвечать голосом.
+1. **STT (Speech-to-Text)** - распознавание речи в текст
+2. **LLM (Large Language Model)** - обработка естественного языка и генерация ответов
+3. **TTS (Text-to-Speech)** - синтез текста в речь
 
-### Архитектура:
+## 🎯 Выбор моделей
 
-```
-┌─────────────┐     ┌──────────────┐     ┌─────────────┐
-│   STT       │────▶│    LLM       │◀────│    TTS      │
-│  (Whisper)  │     │  (Llama3)    │     │  (Piper)    │
-└─────────────┘     └──────────────┘     └─────────────┘
-     ↓                    ↓                     ↓
-Распознает   →   Обрабатывает   →   Синтезирует
-речь в текст      запросы        речь из текста
-```
+### STT: Whisper Small (GGUF)
 
-## 🎯 Возможности
+**Почему выбрано:**
+- ✅ Отличное качество распознавания речи
+- ✅ Поддержка русского и английского языков
+- ✅ Низкие требования к ресурсам (~500 MB RAM)
+- ✅ Быстрая работа даже на CPU
+- ✅ Активное сообщество и поддержка
 
-- ✅ **STT (Speech-to-Text)**: Распознавание речи с помощью Whisper Small
-- ✅ **LLM**: Интеллектуальная обработка запросов через Llama3 8B
-- ✅ **TTS (Text-to-Speech)**: Синтез речи с помощью Piper TTS
-- ✅ **Локальное развертывание**: Все сервисы работают локально в Docker
-- ✅ **Поддержка русского языка**: Полная поддержка RU для STT и TTS
+### TTS: Piper TTS (Ruslan + Lessac)
 
-## 📦 Что включено
+**Почему выбрано:**
+- ✅ Высокое качество синтеза речи
+- ✅ Поддержка русского языка (голос Ruslan)
+- ✅ Поддержка английского языка (голос Lessac)
+- ✅ Низкие требования к ресурсам (~1 GB RAM)
+- ✅ Быстрая генерация аудио
 
-| Компонент | Технология | Порт | Описание |
-|-----------|------------|------|----------|
-| **STT** | Whisper Small (GGUF) | 8080 | Распознавание речи |
-| **LLM** | Llama3-8B-Instruct | 1234 | Интеллектуальная обработка |
-| **TTS** | Piper TTS | 9001 | Синтез речи |
+### LLM: Llama3-8B-Instruct через LMStudio
 
-## 🚀 Быстрый старт
-
-### Шаг 1: Клонирование репозитория
-
-```bash
-git clone https://github.com/Maxized/yajarvis-voice-assistant.git
-cd yajarvis-voice-assistant
-```
-
-### Шаг 2: Подготовка моделей
-
-Скачайте модели в соответствующие папки:
-
-#### Для STT (Whisper Small):
-
-```bash
-mkdir -p models/stt
-# Скачать модель Whisper Small GGUF
-wget https://huggingface.co/ggerganov/whisper-small-gguf/resolve/main/ggml-whisper-small.bin -O models/stt/ggml-small.en.bin
-```
-
-#### Для TTS (Piper):
-
-```bash
-mkdir -p models/tts
-# Скачать голоса Piper
-wget https://huggingface.co/rhasspy/piper-voices/resolve/main/en/us/lessac-medium/en_US-lessac-medium.onnx -O models/tts/en_US-lessac-medium.onnx
-wget https://huggingface.co/rhasspy/piper-voices/resolve/main/ru/Ruslan/Ruslan/ru_Ruslan-Ruslan.onnx -O models/tts/ru_Ruslan-Ruslan.onnx
-```
-
-### Шаг 3: Запуск сервисов в Docker
-
-```bash
-# Запустить все сервисы
-docker-compose up -d
-
-# Проверить статус
-docker-compose ps
-
-# Посмотреть логи
-docker-compose logs -f
-```
-
-### Шаг 4: Настройка YaJarvis
-
-1. Откройте YaJarvis
-2. Перейдите в настройки плагинов
-3. Добавьте новый плагин: `voice-assistant`
-4. Введите URL сервисов (см. ниже)
-
-## 🔧 Конфигурация
-
-### STT (Whisper Small):
-
-```lua
-local stt_url = "http://localhost:8080/v1/audio/transcriptions"
-local stt_model = "ggml-small.en.bin"
-local stt_language = "en"  -- или "ru" для русского языка
-```
-
-### TTS (Piper):
-
-```lua
-local tts_url = "http://localhost:9001/tts"
-local tts_voice = "en_US-lessac-medium"  -- или "ru_Ruslan-Ruslan" для русского
-```
-
-### LLM (Llama3 через LMStudio):
-
-```lua
--- Если LMStudio запущен на том же компьютере
-local llm_url = "http://localhost:1234/v1/chat/completions"
-
--- Если на другом компьютере в сети
-local llm_url = "http://192.168.1.100:1234/v1/chat/completions"  -- Замените IP
-
-local llm_model = "llama3-8b-instruct"
-```
+**Почему выбрано:**
+- ✅ Отличное качество ответов на русском языке
+- ✅ Поддержка диалогового режима
+- ✅ Хорошая скорость работы (особенно с GPU)
+- ✅ Активное сообщество и поддержка
+- ✅ Возможность локального развертывания
 
 ## 📁 Структура проекта
 
 ```
 yajarvis-voice-assistant/
 ├── README.md                    # Этот файл
-├── INTEGRATION.md               # Интеграция с YaJarvis
-├── LMSTUDIO_SETUP.md           # Настройка LLM (LMStudio)
-├── API_EXAMPLES.md             # Примеры API
-├── docker-compose.yml          # Конфигурация Docker
-│
-└── models/                     # Папка для моделей
-    ├── stt/                    # Модели STT
-    │   └── ggml-small.en.bin
-    │
-    └── tts/                    # Модели TTS
-        ├── en_US-lessac-medium.onnx
-        └── ru_Ruslan-Ruslan.onnx
+├── STT_SETUP.md                 # Инструкция по настройке STT (Whisper Small)
+├── TTS_SETUP.md                 # Инструкция по настройке TTS (Piper TTS)
+├── LMSTUDIO_SETUP.md            # Инструкция по настройке LLM (Llama3 через LMStudio)
+├── API_EXAMPLES.md              # Примеры использования HTTP API
+└── .gitignore                   # Игнорируемые файлы
 ```
 
-## 🧪 Тестирование
+## 🚀 Быстрый старт
 
-### Проверка STT:
+### Шаг 1: Установка STT (Whisper Small)
 
+См. [STT_SETUP.md](./STT_SETUP.md) для подробной инструкции.
+
+**Кратко:**
 ```bash
-curl -X POST http://localhost:8080/v1/audio/transcriptions \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "ggml-small.en.bin",
-    "audio": "<base64_encoded_audio>",
-    "language": "en"
-  }'
+# Запустить Whisper Small в Docker
+docker run -d --name whisper \
+  -p 8080:8080 \
+  ghcr.io/ggml-whisper/whisper-cpp-server:small-en
 ```
 
-### Проверка TTS:
+### Шаг 2: Установка TTS (Piper TTS)
 
+См. [TTS_SETUP.md](./TTS_SETUP.md) для подробной инструкции.
+
+**Кратко:**
 ```bash
-curl -X POST http://localhost:9001/tts \
-  -H "Content-Type: application/json" \
-  -d '{
-    "text": "Hello, how are you?",
-    "voice": "en_US-lessac-medium"
-  }'
+# Запустить Piper TTS в Docker
+docker run -d --name piper-tts \
+  -p 9001:9001 \
+  ghcr.io/rhasspy/piper-server
 ```
 
-### Проверка LLM (через LMStudio):
+### Шаг 3: Установка LLM (Llama3 через LMStudio)
 
-```bash
-curl http://localhost:1234/v1/models
-```
+См. [LMSTUDIO_SETUP.md](./LMSTUDIO_SETUP.md) для подробной инструкции.
+
+**Кратко:**
+- Скачайте и установите [LMStudio](https://lmstudio.ai/)
+- Загрузите модель `llama3-8b-instruct`
+- Запустите локальный сервер на порту 1234
 
 ## 📊 Требования к системе
 
 ### Минимальные требования:
 
-| Компонент | Требование |
-|-----------|------------|
-| **RAM** | 8 GB |
-| **CPU** | Quad-core |
-| **GPU** | Не обязательно (но рекомендуется) |
-| **Docker** | 2.0+ |
+| Компонент | RAM | GPU | Описание |
+|-----------|-----|-----|----------|
+| **STT** | 500 MB | Нет | Whisper Small |
+| **TTS** | 1 GB | Нет | Piper TTS |
+| **LLM** | 6 GB | 2 GB (рекомендуется) | Llama3-8B-Instruct |
 
 ### Рекомендуемые требования:
 
-| Компонент | Требование |
-|-----------|------------|
-| **RAM** | 16 GB |
-| **CPU** | Hexa-core или лучше |
-| **GPU** | NVIDIA RTX 3060+ с 6GB VRAM |
-| **Docker** | 2.0+ |
+| Компонент | RAM | GPU | Описание |
+|-----------|-----|-----|----------|
+| **STT** | 1 GB | Нет | Whisper Small с запасом |
+| **TTS** | 2 GB | Да | Piper TTS с ускорением |
+| **LLM** | 8 GB | 4 GB+ | Llama3-8B-Instruct на GPU |
 
-## 🎯 Использование
+## 🔌 HTTP API
 
-### Пример диалога:
+Все три сервиса работают через HTTP API. См. [API_EXAMPLES.md](./API_EXAMPLES.md) для подробных примеров.
 
+### Базовые эндпоинты:
+
+| Сервис | Метод | URL | Описание |
+|--------|-------|-----|----------|
+| **STT** | POST | `http://localhost:8080/v1/audio/transcriptions` | Распознавание речи в текст |
+| **LLM** | POST | `http://localhost:1234/v1/chat/completions` | Получение ответа от LLM |
+| **TTS** | POST | `http://localhost:9001/tts` | Синтез текста в речь |
+
+## 🎯 Пример использования
+
+### Полный цикл обработки (Python):
+
+```python
+import requests
+
+# 1. Распознаем речь в текст
+response = requests.post(
+    "http://localhost:8080/v1/audio/transcriptions",
+    files={"audio": open("input.wav", "rb")},
+    data={"model": "ggml-small.en.bin", "language": "en"}
+)
+user_text = response.json()["text"]
+
+# 2. Получаем ответ от LLM
+response = requests.post(
+    "http://localhost:1234/v1/chat/completions",
+    json={
+        "model": "llama3-8b-instruct",
+        "messages": [
+            {"role": "system", "content": "Ты полезный голосовой помощник."},
+            {"role": "user", "content": user_text}
+        ]
+    }
+)
+assistant_text = response.json()["choices"][0]["message"]["content"]
+
+# 3. Синтезируем речь
+response = requests.post(
+    "http://localhost:9001/tts",
+    json={"text": assistant_text, "voice": "en_US-lessac-medium"}
+)
+
+with open("output.wav", "wb") as f:
+    f.write(response.content)
 ```
-Пользователь: "Привет, как дела?"
-STT → "Привет, как дела?"
-LLM → "Я просто программа, но у меня всё отлично! Чем я могу помочь?"
-TTS → [Голосовой ответ]
-```
 
-### Поддерживаемые команды:
+## 📚 Документация
 
-- Приветствие и прощание
-- Вопросы о погоде (через LLM)
-- Общие вопросы (энциклопедия, факты)
-- Помощь с задачами (планирование, напоминания)
+### Полные руководства:
 
-## 🐛 Troubleshooting
+- [STT_SETUP.md](./STT_SETUP.md) - Настройка Whisper Small
+- [TTS_SETUP.md](./TTS_SETUP.md) - Настройка Piper TTS  
+- [LMSTUDIO_SETUP.md](./LMSTUDIO_SETUP.md) - Настройка Llama3 через LMStudio
+- [API_EXAMPLES.md](./API_EXAMPLES.md) - Примеры использования HTTP API
 
-### STT не работает:
+## 🛠️ Troubleshooting
 
+### Общие проблемы:
+
+#### 1. Ошибка подключения к STT/TTS/LLM
+
+**Решение:**
 ```bash
-# Проверьте статус контейнера
-docker-compose ps whisper-small
+# Проверить, запущены ли сервисы
+docker ps | grep whisper
+docker ps | grep piper-tts
 
-# Посмотрите логи
-docker-compose logs whisper-small
-
-# Перезапустите сервис
-docker-compose restart whisper-small
+# Перезапустить сервисы
+docker restart whisper
+docker restart piper-tts
 ```
 
-### TTS не работает:
+#### 2. Медленная работа LLM
 
+**Решение:**
+- Убедитесь, что модель полностью загружена в память
+- Используйте GPU (если доступно)
+- Уменьшите `max_tokens` до 256 для быстрых ответов
+
+#### 3. Ошибки распознавания речи на русском
+
+**Решение:**
 ```bash
-# Проверьте доступность порта
-netstat -an | grep 9001
-
-# Проверьте модели в контейнере
-docker exec ya-jarvis-tts ls /models
+# Запустить Whisper Small с поддержкой русского языка
+docker run -d --name whisper \
+  -p 8080:8080 \
+  ghcr.io/ggml-whisper/whisper-cpp-server:small-ru
 ```
 
-### LLM не работает:
+## 🤝 Вклад в проект
 
-```bash
-# Убедитесь, что LMStudio запущен
-# Проверьте порт 1234
-netstat -an | grep 1234
+Приветствуется вклад в проект! Для этого:
 
-# Перезапустите LMStudio сервер
-```
-
-## 📚 Дополнительные ресурсы
-
-- [Документация YaJarvis](https://github.com/newfpv/YaJarvis)
-- [Whisper.cpp документация](https://github.com/ggerganov/whisper.cpp)
-- [Piper TTS документация](https://github.com/rhasspy/piper)
-- [LMStudio документация](https://lmstudio.ai/docs)
+1. Создайте форк репозитория
+2. Сделайте изменения
+3. Отправьте pull request
 
 ## 📄 Лицензия
 
 Этот проект использует компоненты с открытым исходным кодом:
 
-- **Whisper**: MIT License
-- **Piper TTS**: Apache 2.0
-- **Llama3**: Meta's Llama Community License
+- **Whisper Small** - MIT License
+- **Piper TTS** - Apache 2.0
+- **Llama3-8B-Instruct** - Meta AI License
 
-## 👥 Авторы и вкладчики
+## 🙏 Благодарности
 
-Спасибо всем, кто внес вклад в этот проект!
+Спасибо разработчикам следующих проектов:
+
+- [YaJarvis](https://github.com/newfpv/YaJarvis) - Базовый голосовой помощник
+- [Whisper](https://github.com/ggerganov/whisper.cpp) - Распознавание речи
+- [Piper TTS](https://github.com/rhasspy/piper) - Синтез речи
+- [LMStudio](https://lmstudio.ai/) - Локальный LLM сервер
+
+## 📞 Контакты и поддержка
+
+Если у вас возникли вопросы или проблемы:
+
+1. Проверьте документацию в этом репозитории
+2. Создайте issue на GitHub
+3. Обратитесь к сообществу YaJarvis
 
 ---
 
