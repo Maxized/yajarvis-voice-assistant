@@ -1,98 +1,120 @@
-# 🧠 Настройка LLM (LMStudio)
+# 🧠 Настройка LLM (Llama3 через LMStudio)
 
 ## 📋 Обзор
 
-Этот документ содержит подробную инструкцию по настройке локальной нейросети через LMStudio.
+Этот документ содержит подробную инструкцию по настройке локального LLM для голосового помощника.
 
-## 🎯 Что такое LMStudio?
+## 🎯 Выбор модели
 
-**LMStudio** - это графический интерфейс для работы с большими языковыми моделями (LLM). Он позволяет:
-- Загружать и управлять моделями
-- Настроить параметры генерации текста
-- Запускать локальный сервер API
-- Тестировать модели через удобный интерфейс
+### Рекомендуемые модели:
 
-## 📥 Установка LMStudio
+| Модель | Размер | RAM | GPU VRAM | Скорость | Качество |
+|--------|--------|-----|----------|----------|----------|
+| **Llama3-8B-Instruct** | 4.7 GB | 6 GB | 2 GB | ⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ |
+| Mistral-7B-Instruct | 4.1 GB | 5 GB | 1.5 GB | ⭐⭐⭐⭐ | ⭐⭐⭐⭐ |
+| Phi-3-mini-instruct | 2.0 GB | 3 GB | 1 GB | ⭐⭐⭐⭐⭐ | ⭐⭐⭐ |
 
-### 1. Скачивание
+### Моя рекомендация: **Llama3-8B-Instruct**
 
-Перейдите на [официальный сайт](https://lmstudio.ai/) и скачайте версию для вашей ОС:
+**Почему:**
+- ✅ Отличное качество ответов
+- ✅ Поддержка русского языка
+- ✅ Хорошая скорость работы
+- ✅ Активное сообщество и поддержка
 
-- **Windows**: [.exe](https://lmstudio.ai/download)
-- **Linux**: [.AppImage](https://lmstudio.ai/download) или [.deb](https://lmstudio.ai/download)
-- **macOS**: [.dmg](https://lmstudio.ai/download)
+## 🚀 Установка LMStudio
 
-### 2. Установка
+### Шаг 1: Скачивание LMStudio
 
-Запустите скачанный файл и следуйте инструкциям установщика.
+1. Перейдите на [официальный сайт](https://lmstudio.ai/)
+2. Скачайте версию для вашей ОС:
+   - **Windows**: `LM Studio Setup.exe`
+   - **Linux**: `.deb` или `.rpm` пакет
+   - **macOS**: `.dmg` файл
 
-## 📦 Загрузка модели Llama3
+### Шаг 2: Установка
 
-### Шаг 1: Открытие LMStudio
+```bash
+# Windows (через установщик)
+# Запустите скачанный файл и следуйте инструкциям
 
-Запустите LMStudio после установки.
-
-### Шаг 2: Поиск модели
-
-1. В левой панели нажмите **"Model Manager"**
-2. Нажмите кнопку **"Add Model"** или **"Download Model"**
-3. В поиске введите: `Llama3`
-4. Выберите одну из моделей:
-
-| Модель | Размер | Производительность | Рекомендация |
-|--------|--------|-------------------|--------------|
-| **Llama3-8B-Instruct** | ~6 GB | Быстрая, хороший баланс | ✅ Рекомендуется |
-| Llama3-70B-Instruct | ~42 GB | Очень точная, медленная | Для мощных GPU |
-
-### Шаг 3: Выбор модели для запуска
-
-1. После загрузки модели нажмите на неё
-2. В правой панели выберите **"Chat"** или **"Generate"**
-3. Убедитесь, что модель выбрана в разделе **"Model to use"**
-
-## ⚙️ Настройка параметров
-
-### Рекомендуемые настройки для Llama3-8B:
-
-| Параметр | Значение | Описание |
-|----------|----------|----------|
-| **Context Length** | 2048 или 4096 | Длина контекста (количество токенов) |
-| **Batch Size** | 512 или 1024 | Размер батча для генерации |
-| **Temperature** | 0.7 | Температура (0.0-1.0), 0.7 - хороший баланс |
-| **Max Tokens** | 512 | Максимальное количество токенов в ответе |
-| **Top P** | 0.9 | Вероятность выбора следующего токена |
-| **Repeat Penalty** | 1.1 | Штраф за повторение (1.0-2.0) |
-
-### Настройка через интерфейс:
-
-1. Откройте **"Chat"** или **"Generate"**
-2. В разделе **"Parameters"** настройте параметры выше
-3. Нажмите **"Apply"** для сохранения настроек
-
-## 🌐 Запуск сервера API
-
-### Шаг 1: Открытие Server Settings
-
-1. В левой панели нажмите **"Server Settings"** (значок шестеренки)
-
-### Шаг 2: Настройка порта
-
-Убедитесь, что порт установлен на **1234** (или измените в `docker-compose.yml`)
-
-### Шаг 3: Запуск сервера
-
-1. Нажмите кнопку **"Start Server"**
-2. Убедитесь, что статус изменился на **"Running"**
-
-### Шаг 4: Проверка запуска
-
-Откройте браузер и перейдите по адресу:
-```
-http://localhost:1234/v1/models
+# Linux (через терминал)
+sudo apt install ./lmstudio_*.deb
+# или
+sudo rpm -ivh lmstudio-*.rpm
 ```
 
-Ожидаемый ответ:
-```json
+### Шаг 3: Первый запуск
+
+1. Откройте LMStudio
+2. Нажмите **Download Model** в левой панели
+3. В поиске введите: `llama3`
+4. Выберите модель от `meta` (рекомендуется)
+5. Нажмите **Download**
+
+## 📥 Скачивание модели Llama3-8B-Instruct
+
+### Вариант 1: Через LMStudio UI (Рекомендуется)
+
+1. Откройте LMStudio
+2. Перейдите во вкладку **Models** (слева)
+3. Нажмите **Download Model**
+4. В поиске введите: `llama3-8b-instruct`
+5. Выберите модель от `meta` или `bartowski`
+6. Нажмите **Download**
+
+### Вариант 2: Через HuggingFace
+
+```bash
+# Скачать через huggingface-cli
+huggingface-cli download meta-llama/Meta-Llama-3-8B-Instruct --local-dir models/llama3-8b-instruct
+
+# Или вручную с сайта https://huggingface.co/meta-llama/Meta-Llama-3-8B-Instruct
+```
+
+### Вариант 3: Скачать готовый GGUF файл
+
+Рекомендуемые источники:
+
+1. **bartowski** (рекомендуется):
+   - URL: `https://huggingface.co/bartowski/Llama-3-8B-Instruct-GGUF`
+   - Файл: `Llama-3-8B-Instruct-Q4_K_M.gguf` (~5 GB)
+
+2. **MaziyarPanahi**:
+   - URL: `https://huggingface.co/MaziyarPanahi/Llama-3-8B-Instruct-GGUF`
+   - Файл: `llama-3-8b-instruct-q4_k_m.gguf` (~5 GB)
+
+### Команда для скачивания (через wget):
+
+```bash
+# Скачать Q4_K_M (баланс качества и размера)
+wget https://huggingface.co/bartowski/Llama-3-8B-Instruct-GGUF/resolve/main/Llama-3-8B-Instruct-Q4_K_M.gguf -O models/llama3-8b-instruct/Q4_K_M.gguf
+
+# Скачать Q5_K_M (лучшее качество)
+wget https://huggingface.co/bartowski/Llama-3-8B-Instruct-GGUF/resolve/main/Llama-3-8B-Instruct-Q5_K_M.gguf -O models/llama3-8b-instruct/Q5_K_M.gguf
+
+# Скачать Q8_0 (максимальное качество)
+wget https://huggingface.co/bartowski/Llama-3-8B-Instruct-GGUF/resolve/main/Llama-3-8B-Instruct-Q8_0.gguf -O models/llama3-8b-instruct/Q8_0.gguf
+```
+
+## ⚙️ Настройка LMStudio
+
+### Шаг 1: Запуск сервера API
+
+1. Откройте LMStudio
+2. Перейдите во вкладку **Local Server** (справа)
+3. Убедитесь, что выбранная модель активна
+4. Нажмите **Start Server**
+
+### Шаг 2: Проверка подключения
+
+Откройте терминал и выполните:
+
+```bash
+# Проверить доступность сервера
+curl http://localhost:1234/v1/models
+
+# Ожидаемый ответ:
 {
   "object": "list",
   "data": [
@@ -104,63 +126,45 @@ http://localhost:1234/v1/models
 }
 ```
 
-## 🔌 Подключение к YaJarvis
+### Шаг 3: Настройка параметров сервера
 
-### Шаг 1: Определение IP адреса LMStudio
+В LMStudio можно настроить следующие параметры:
 
-Если LMStudio запущен на том же компьютере, что и YaJarvis, используйте `localhost`:
-```lua
-local llm_url = "http://localhost:1234/v1/chat/completions"
+| Параметр | Значение | Описание |
+|----------|----------|----------|
+| **Port** | `1234` | Порт для API |
+| **Model** | `llama3-8b-instruct.gguf` | Путь к модели |
+| **Context Length** | `4096` | Длина контекста (токенов) |
+| **GPU Offload** | `Auto` | Количество слоев на GPU |
+
+## 🔧 Настройка параметров LLM
+
+### Рекомендуемые параметры для голосового помощника:
+
+```json
+{
+  "model": "llama3-8b-instruct",
+  "temperature": 0.7,
+  "max_tokens": 512,
+  "top_p": 0.9,
+  "repeat_penalty": 1.1,
+  "presence_penalty": 0.1,
+  "frequency_penalty": 0.1
+}
 ```
 
-Если они на разных компьютерах в одной сети, найдите IP адрес LMStudio:
+### Описание параметров:
 
-**Windows:**
-```cmd
-ipconfig
-```
+| Параметр | Значение | Описание |
+|----------|----------|----------|
+| `temperature` | `0.7` | Температура генерации (0.0-1.0) |
+| `max_tokens` | `512` | Максимальная длина ответа в токенах |
+| `top_p` | `0.9` | Вероятность выбора токенов (nucleus sampling) |
+| `repeat_penalty` | `1.1` | Штраф за повторение слов |
+| `presence_penalty` | `0.1` | Поощрение новых тем |
+| `frequency_penalty` | `0.1` | Снижение частоты повторяющихся токенов |
 
-Ищите строку `IPv4 Address` (например, `192.168.1.100`)
-
-### Шаг 2: Обновление URL в плагине YaJarvis
-
-В файле `main.lua` замените IP адрес:
-```lua
-local llm_url = "http://192.168.1.144:1234/v1/chat/completions"
--- Замените 192.168.1.144 на ваш IP адрес
-```
-
-### Шаг 3: Проверка подключения
-
-Добавьте тестовую функцию в плагин:
-
-```lua
-function testLLM()
-    print("🔍 Проверяю LLM...")
-    
-    local response = http.post(llm_url, {
-        model = "llama3-8b-instruct",  -- или имя вашей модели
-        messages = {
-            {role = "system", content = "Ты полезный помощник."},
-            {role = "user", content = "Привет!"}
-        }
-    })
-    
-    if response and response.status == 200 then
-        print("✅ LLM работает!")
-        print("Ответ: " .. json.decode(response.body).choices[1].message.content)
-    else
-        print("❌ Ошибка LLM: " .. tostring(response))
-    end
-end
-
--- Вызовите для проверки
-testLLM()
-```
-
-## 🧪 Тестирование модели
-
-### Пример запроса через curl
+### Пример запроса с параметрами:
 
 ```bash
 curl -X POST http://localhost:1234/v1/chat/completions \
@@ -168,137 +172,192 @@ curl -X POST http://localhost:1234/v1/chat/completions \
   -d '{
     "model": "llama3-8b-instruct",
     "messages": [
-      {"role": "system", "content": "Ты полезный голосовой помощник. Отвечай кратко и по делу."},
-      {"role": "user", "content": "Что такое Docker?"}
+      {
+        "role": "system",
+        "content": "Ты полезный голосовой помощник. Отвечай кратко и по делу."
+      },
+      {
+        "role": "user",
+        "content": "Что такое Docker?"
+      }
     ],
     "temperature": 0.7,
-    "max_tokens": 512
+    "max_tokens": 512,
+    "top_p": 0.9,
+    "repeat_penalty": 1.1
   }'
 ```
 
-### Пример запроса через LMStudio интерфейс
+## 🎯 Оптимизация производительности
 
-1. Откройте **"Chat"** в LMStudio
-2. Введите сообщение: `Что такое Docker?`
-3. Нажмите **Send**
-4. Проверьте ответ модели
+### Для CPU (без GPU):
 
-## 📊 Производительность
+```json
+{
+  "n_gpu_layers": 0,
+  "main_gpu": -1,
+  "gpu_split": [0],
+  "threads": 4,
+  "batch_size": 1,
+  "flash_attn": false
+}
+```
 
-### Требования к системе для Llama3-8B:
+### Для GPU (NVIDIA):
 
-| Компонент | Минимум | Рекомендация |
-|-----------|---------|--------------|
-| **RAM** | 16 GB | 32 GB |
-| **GPU (опционально)** | - | NVIDIA RTX 3060+ с 6GB VRAM |
-| **CPU** | Quad-core | Hexa-core или лучше |
+```json
+{
+  "n_gpu_layers": -1,
+  "main_gpu": 0,
+  "gpu_split": [1],
+  "threads": 2,
+  "batch_size": 1,
+  "flash_attn": true
+}
+```
 
-### Время ответа:
+### Для Apple Silicon (M1/M2):
 
-| Конфигурация | Время на 512 токенов |
-|--------------|---------------------|
-| CPU только (i7-12700) | 8-12 секунд |
-| GPU (RTX 3060) | 2-4 секунды |
+```json
+{
+  "n_gpu_layers": -1,
+  "device_type": "metal",
+  "threads": 4,
+  "batch_size": 1
+}
+```
 
-## 🔧 Оптимизация производительности
+## 📊 Сравнение квантований
 
-### Использование GPU (NVIDIA):
+| Квантование | Размер | Качество | RAM | Рекомендация |
+|-------------|--------|----------|-----|--------------|
+| **Q8_0** | ~5.2 GB | ⭐⭐⭐⭐⭐ | 7 GB | Максимальное качество |
+| **Q5_K_M** | ~4.1 GB | ⭐⭐⭐⭐ | 5 GB | Баланс (рекомендуется) |
+| **Q4_K_M** | ~3.8 GB | ⭐⭐⭐⭐ | 4.5 GB | Хороший баланс |
+| **Q3_K_M** | ~3.2 GB | ⭐⭐⭐ | 3.5 GB | Минимальные требования |
 
-1. Установите **CUDA Toolkit** и **cuDNN**
-2. В LMStudio перейдите в **"Server Settings"**
-3. В разделе **"GPU Offload"** выберите количество слоев для переноса на GPU:
-   - Для RTX 3060: `all` (все слои)
-   - Для слабых GPU: `40` или меньше
+## 🧪 Тестирование модели
 
-### Кэширование ответов:
+### Пример диалога:
 
-Добавьте в плагин YaJarvis кэш для часто задаваемых вопросов:
+```bash
+# Приветствие
+curl -X POST http://localhost:1234/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "llama3-8b-instruct",
+    "messages": [
+      {"role": "system", "content": "Ты полезный голосовой помощник."},
+      {"role": "user", "content": "Привет!"}
+    ]
+  }'
 
-```lua
-local question_cache = {}
+# Вопрос о погоде (LLM не знает реальную погоду, но может дать общий ответ)
+curl -X POST http://localhost:1234/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "llama3-8b-instruct",
+    "messages": [
+      {"role": "system", "content": "Ты полезный голосовой помощник."},
+      {"role": "user", "content": "Какая сегодня погода в Москве?"}
+    ]
+  }'
 
-function callLLM(userText, url)
-    -- Проверка кэша
-    local cached_response = question_cache[userText]
-    if cached_response then
-        print("📦 Кэш: " .. userText)
-        return cached_response
-    end
-    
-    -- Получение ответа от LLM
-    local response = http.post(url, {
-        model = "llama3-8b-instruct",
-        messages = {
-            {role = "system", content = "Ты полезный голосовой помощник."},
-            {role = "user", content = userText}
-        }
-    })
-    
-    if response and response.status == 200 then
-        local answer = json.decode(response.body).choices[1].message.content
-        
-        -- Сохранение в кэш (максимум 50 вопросов)
-        question_cache[userText] = answer
-        while #question_cache > 50 do
-            for key, val in pairs(question_cache) do
-                if key ~= userText then
-                    question_cache[key] = nil
-                    break
-                end
-            end
-        end
-        
-        return answer
-    end
-    
-    return nil
-end
+# Запрос на решение задачи
+curl -X POST http://localhost:1234/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "llama3-8b-instruct",
+    "messages": [
+      {"role": "system", "content": "Ты полезный голосовой помощник. Помогай с задачами."},
+      {"role": "user", "content": "Решите уравнение: 2x + 5 = 15"}
+    ]
+  }'
+
+# Факты и информация
+curl -X POST http://localhost:1234/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "llama3-8b-instruct",
+    "messages": [
+      {"role": "system", "content": "Ты полезный голосовой помощник."},
+      {"role": "user", "content": "Кто такой Илон Маск?"}
+    ]
+  }'
 ```
 
 ## 🐛 Troubleshooting
 
-### Ошибка "Connection refused":
-- Убедитесь, что сервер LMStudio запущен
-- Проверьте порт (должен быть 1234)
-- Проверьте фаервол
+### Ошибка: `Model not found`
 
-### Ошибка "Model not found":
-- Убедитесь, что модель загружена в LMStudio
-- Проверьте имя модели в запросе
-- Перезапустите сервер LMStudio
+**Решение**:
+1. Убедитесь, что модель загружена в LMStudio
+2. Проверьте путь к модели в настройках сервера
+3. Перезапустите сервер
 
-### Медленный ответ:
-- Используйте GPU offload (если есть NVIDIA карта)
-- Уменьшите `max_tokens` до 256 для быстрых ответов
-- Увеличьте `temperature` до 0.8 для более быстрых генераций
+### Ошибка: `Out of memory`
 
-### Ошибка "Out of memory":
-- Уменьшите контекст (`Context Length`)
-- Используйте меньшую модель (например, Llama3-8B вместо 70B)
-- Закройте другие программы, использующие память
+**Решение**:
+```bash
+# Уменьшите размер контекста
+# В настройках LMStudio: Context Length → 2048
+
+# Или используйте меньшее квантование
+# Скачайте Q3_K_M вместо Q5_K_M
+```
+
+### Ошибка: `CUDA out of memory` (для GPU)
+
+**Решение**:
+```json
+{
+  "n_gpu_layers": 16,  // Уменьшите количество слоев на GPU
+  "main_gpu": 0
+}
+```
+
+### Медленная работа
+
+**Решение**:
+1. Убедитесь, что модель полностью загружена в память
+2. Используйте GPU (если доступно)
+3. Увеличьте количество потоков CPU: `threads = 4` или больше
 
 ## 📚 Дополнительные ресурсы
 
 - [Официальная документация LMStudio](https://lmstudio.ai/docs)
-- [HuggingFace - Llama3 модели](https://huggingface.co/meta-Llama)
-- [GGUF формат моделей](https://github.com/ggerganov/ggml/blob/master/docs/gguf.md)
+- [HuggingFace Llama3](https://huggingface.co/meta-llama/Meta-Llama-3-8B-Instruct)
+- [GGUF формат](https://github.com/ggerganov/ggml/blob/master/docs/gguf.md)
 
-## 🎯 Рекомендуемые конфигурации
+## 🎯 Примеры системных промптов
 
-### Для начинающих:
-- **Модель**: Llama3-8B-Instruct (GGUF, Q4_K_M)
-- **Порт**: 1234
-- **Context Length**: 2048
-- **Temperature**: 0.7
+### Для голосового помощника:
 
-### Для продвинутых пользователей:
-- **Модель**: Llama3-70B-Instruct (GGUF, Q4_K_M)
-- **Порт**: 1234
-- **Context Length**: 4096
-- **Temperature**: 0.8
+```json
+{
+  "role": "system",
+  "content": "Ты полезный голосовой помощник. Отвечай кратко и по делу. Твой ответ будет воспроизведен голосом, поэтому избегай длинных предложений."
+}
+```
 
-### Для максимальной скорости:
-- **Модель**: Llama3-8B-Instruct (GGUF, Q5_K_M)
-- **GPU Offload**: all layers
-- **Context Length**: 2048
-- **Batch Size**: 1024
+### Для образовательного помощника:
+
+```json
+{
+  "role": "system",
+  "content": "Ты образовательный помощник. Объясняй сложные темы простым языком. Используй примеры и аналогии для лучшего понимания."
+}
+```
+
+### Для технического помощника:
+
+```json
+{
+  "role": "system",
+  "content": "Ты технический помощник. Помогай с программированием, настройкой оборудования и решением технических задач. Будь точным и конкретным в ответах."
+}
+```
+
+---
+
+**Удачи в настройке LLM!** 🎉
