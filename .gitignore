@@ -1,0 +1,18 @@
+# Models (download separately)
+models/whisper/*.bin
+models/piper/*.onnx
+models/piper/*.model
+
+# Docker volumes
+docker-volumes/
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
