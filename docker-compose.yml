@@ -1,30 +1,42 @@
 version: '3.8'
 
 services:
-  # STT - Whisper Small (распознавание речи)
+  # STT - Whisper Small для распознавания речи
   whisper-small:
-    image: ghcr.io/ggml-org/whisper-cpp:latest
+    image: ghcr.io/ggerganov/whisper.cpp:latest
     container_name: whisper-small
-    ports:
-      - "8080:8080"
     volumes:
       - ./models/stt:/models
+    ports:
+      - "8080:8080"
     environment:
       - MODEL_PATH=/models/ggml-small.en.bin
+      - LANGUAGE=en  # или ru для русского языка
+    command: >
+      serve --host 0.0.0.0 --port 8080 
+      /models/ggml-small.en.bin
+    
     restart: unless-stopped
     networks:
       - voice-assistant-network
 
-  # TTS - Piper (синтез речи)
+  # TTS - Piper TTS для синтеза речи
   piper-tts:
-    image: ghcr.io/rhasspy/piper-services:latest
+    image: ghcr.io/rhasspy/piper-server:latest
     container_name: piper-tts
+    volumes:
+      - ./models/tts:/voices
     ports:
       - "9001:9001"
-    volumes:
-      - ./models/tts:/models
     environment:
-      - VOICE=en_US-lessac-medium
+      - VOICES_DIR=/voices
+      - PORT=9001
+    command: >
+      piper-server --model_dir /voices 
+      --onnx_model en_US-lessac-medium.onnx 
+      --model en_US-lessac-medium.model
+      --host 0.0.0.0 --port 9001
+    
     restart: unless-stopped
     networks:
       - voice-assistant-network
