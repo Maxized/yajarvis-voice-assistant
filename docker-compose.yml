@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  # Whisper Small - Speech to Text (STT/SST)
+  whisper-small:
+    image: ghcr.io/ggerganov/whisper.cpp:latest
+    container_name: whisper-small
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./models/whisper:/models
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8080
+      - MODEL=ggml-small.en.bin  # Можно менять в зависимости от загруженной модели
+    restart: unless-stopped
+    networks:
+      - voice-network
+
+  # Piper TTS - Text to Speech (TTS)
+  piper-tts:
+    image: piper/piper-server:latest
+    container_name: piper-tts
+    ports:
+      - "9001:9001"
+    volumes:
+      - ./models/piper:/models
+    environment:
+      - HOST=0.0.0.0
+      - PORT=9001
+    restart: unless-stopped
+    networks:
+      - voice-network
+
+networks:
+  voice-network:
+    driver: bridge
