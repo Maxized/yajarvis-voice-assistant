@@ -1,168 +1,253 @@
-# YaJarvis Voice Assistant Plugin
+# 🎤 Голосовой помощник для YaJarvis
 
-Плагин для [YaJarvis](https://github.com/newfpv/YaJarvis) с интеграцией:
-- **STT (Speech-to-Text)**: Whisper Small через Docker
-- **TTS (Text-to-Speech)**: Piper TTS через Docker  
-- **LLM**: Локальный LLM через LMStudio
+Плагин для интеграции с локальными AI сервисами: **STT** (распознавание речи), **LLM** (нейросеть) и **TTS** (синтез речи).
 
-## 📋 Требования
+## 📋 Описание
 
-1. [YaJarvis](https://github.com/newfpv/YaJarvis) v0.10.5 или новее
-2. Docker и Docker Compose
-3. LMStudio с локальной моделью (рекомендуется: llama3, mistral или другая легковесная модель)
+Этот плагин превращает YaJarvis в полноценного голосового помощника, который может:
+- ✅ Распознавать вашу речь через Whisper Small
+- ✅ Отвечать на вопросы через LMStudio с Llama3
+- ✅ Голосовать ответы через Piper TTS
 
-## 🚀 Быстрый старт
+### Поддерживаемые команды:
+```
+"Привет джарвис" - активация помощника
+"Что такое искусственный интеллект?" - вопрос нейросети
+"Расскажи про космос" - запрос информации
+"Как работает Docker?" - технический вопрос
+"Время сейчас" - проверка времени
+"Статус системы" - проверка сервисов
+```
 
-### 1. Развернуть контейнеры SST/TTS
+## 🚀 Установка
+
+### 1. Клонирование репозитория
 
 ```bash
-# Клонируйте репозиторий
 git clone https://github.com/Maxized/yajarvis-voice-assistant.git
 cd yajarvis-voice-assistant
-
-# Создайте папки для моделей
-mkdir -p models/whisper
-mkdir -p models/piper
-
-# Загрузите модели (см. ниже)
-
-# Запустите контейнеры
-docker-compose up -d
 ```
 
-### 2. Настроить LMStudio
+### 2. Установка Docker контейнеров
 
-1. Скачайте и запустите [LMStudio](https://lmstudio.ai/)
-2. Установите легковесную модель (например, llama3-8b или mistral-7b)
-3. Убедитесь, что сервер работает на порту `http://192.168.1.144:1234`
-
-### 3. Добавить плагин в YaJarvis
-
-```bash
-# Скопируйте плагин в папку плагинов YaJarvis
-cp -r yajarvis-voice-assistant plugins/voice-assistant
-```
-
-## 📦 Модели
-
-### Whisper Small (STT)
-
-Скачайте модель:
-```bash
-cd models/whisper
-wget https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.en.bin
-```
-
-Или используйте любую другую модель от ggerganov/whisper.cpp.
-
-### Piper TTS (TTS)
-
-Скачайте модели:
-```bash
-cd models/piper
-# English voice
-wget https://huggingface.co/piper-community/piper-english-lessac-medium-onnx-gpu/resolve/main/en_US-lessac-medium.onnx
-wget https://huggingface.co/piper-community/piper-english-lessac-medium-onnx-gpu/resolve/main/en_US-lessac-medium.model
-
-# Русский голос (опционально)
-wget https://huggingface.co/piper/russian-speech/resolve/main/ru_Ruslan-Ruslan.onnx
-wget https://huggingface.co/piper/russian-speech/resolve/main/ru_Ruslan-Ruslan.model
-```
-
-## 🔧 Настройка
-
-### Изменить порты в docker-compose.yml
+Создайте файл `docker-compose.yml` в корне проекта:
 
 ```yaml
+version: '3.8'
+
 services:
+  # STT - Whisper Small (распознавание речи)
   whisper-small:
+    image: ghcr.io/ggml-org/whisper-cpp:latest
+    container_name: whisper-small
     ports:
-      - "8080:8080"  # Можно менять на другой порт
-  
+      - "8080:8080"
+    volumes:
+      - ./models/stt:/models
+    environment:
+      - MODEL_PATH=/models/ggml-small.en.bin
+    restart: unless-stopped
+
+  # TTS - Piper (синтез речи)
   piper-tts:
+    image: ghcr.io/rhasspy/piper-services:latest
+    container_name: piper-tts
     ports:
-      - "9001:9001"  # Можно менять на другой порт
+      - "9001:9001"
+    volumes:
+      - ./models/tts:/models
+    environment:
+      - VOICE=en_US-lessac-medium
+    restart: unless-stopped
+
+  # LLM - LMStudio (локальный сервер)
+  # Установите LMStudio отдельно, запустив как приложение
 ```
 
-### Настроить LLM в main.lua
+### 3. Установка моделей
 
-Измените `llm_url` и `default_model`:
-```lua
-local CONFIG = {
-    llm_url = "http://192.168.1.144:1234/v1/chat/completions",  -- Ваш URL LMStudio
-    default_model = "llama3",  -- Название модели в LMStudio
-}
-```
-
-## 🎤 Использование
-
-После запуска плагин автоматически интегрируется с YaJarvis. Вы можете:
-
-- Говорить команды для распознавания речи → LLM → синтез речи
-- Использовать голосовой ввод через микрофон
-
-### Примеры команд
-
-- "Привет, как дела?"
-- "Что такое искусственный интеллект?"
-- "Напиши стихотворение"
-
-## 🛠️ API
-
-Плагин предоставляет следующие функции:
-
-| Функция | Описание |
-|---------|----------|
-| `stt(audio_data)` | Распознавание речи (возвращает текст) |
-| `tts(text)` | Синтез речи (возвращает аудио данные) |
-| `llm(messages)` | Взаимодействие с LLM |
-| `process_voice(audio_data)` | Полный цикл: STT → LLM → TTS |
-
-## 📝 Логирование
-
-Для отладки используйте:
+#### Для Whisper Small (STT):
 ```bash
-docker-compose logs -f whisper-small
-docker-compose logs -f piper-tts
+cd models/stt
+# Скачать модель English (около 140MB)
+wget https://huggingface.co/ggml-community/ggml-whisper-small/resolve/main/ggml-small.en.bin
 ```
 
-## 🔍 Проверка работы
-
-### Whisper Small
+#### Для Piper TTS:
 ```bash
-curl -X POST http://localhost:8080/v1/audio/transcriptions \
-  -H "Content-Type: application/json" \
-  -d '{"model": "ggml-small.en.bin", "audio": "<base64_audio_data>"}'
+cd models/tts
+# Скачать английский голос
+wget https://huggingface.co/rhasspy/piper-voices/resolve/main/en/us/lessac-medium/en_US-lessac-medium.onnx
+wget https://huggingface.co/rhasspy/piper-voices/resolve/main/en/us/lessac-medium/en_US-lessac-medium.model
+
+# Или русский голос (если поддерживаете)
+wget https://huggingface.co/rhasspy/piper-voices/resolve/main/ru/Ruslan/Ruslan/ru_Ruslan-Ruslan.onnx
+wget https://huggingface.co/rhasspy/piper-voices/resolve/main/ru/Ruslan/Ruslan/ru_Ruslan-Ruslan.model
 ```
 
-### Piper TTS
+### 4. Установка плагина в YaJarvis
+
+1. Скопируйте папку `plugins/voice-assistant` в репозиторий YaJarvis:
+   ```bash
+   cp -r plugins/voice-assistant /path/to/YaJarvis/plugins/
+   ```
+
+2. Перезапустите YaJarvis
+
+3. В настройках плагина укажите IP LMStudio (по умолчанию `192.168.1.144:1234`)
+
+## ⚙️ Настройка
+
+### Изменение IP LMStudio
+
+Откройте файл `plugins/voice-assistant/plugin.json` и измените:
+```json
+"network_allow": [
+  "localhost:8080",
+  "127.0.0.1:8080",
+  "ВАШ_IP_LMSTUDIO:1234"
+]
+```
+
+### Изменение голоса TTS
+
+В настройках плагина выберите:
+- `english` - английский голос (en_US-lessac-medium)
+- `russian` - русский голос (ru_Ruslan-Ruslan)
+
+## 🧪 Тестирование
+
+### Проверка сервисов
+
 ```bash
-curl -X POST http://localhost:9001/tts \
-  -H "Content-Type: application/json" \
-  -d '{"text": "Hello world!", "voice": "en_US-lessac-medium"}'
+# Whisper Small
+curl http://localhost:8080/v1/models
+
+# Piper TTS  
+curl http://localhost:9001/health
+
+# LMStudio
+curl http://192.168.1.144:1234/v1/models
 ```
 
-## 🐛 Troubleshooting
+### Команды для проверки в YaJarvis
 
-### Проблемы с подключением к LMStudio
+1. **Статус системы**: "статус системы" или "проверь сервисы"
+2. **Вопрос нейросети**: "что такое искусственный интеллект?"
+3. **Голосовая команда**: скажите "привет джарвис, что такое Docker?"
 
-Убедитесь, что:
-1. LMStudio запущен и доступен по сети
-2. Порт 1234 открыт
-3. IP-адрес `192.168.1.144` корректный (можно проверить через `ipconfig`)
+### Python тест (полный пайплайн)
 
-### Проблемы с моделями
+```python
+import requests
+import base64
 
-Если контейнеры не запускаются:
-```bash
-docker-compose down -v  # Очистить volumes и перезапустить
-docker-compose up -d
+# STT - распознать речь
+with open('test_audio.wav', 'rb') as f:
+    audio_data = base64.b64encode(f.read()).decode()
+
+response = requests.post(
+    'http://localhost:8080/v1/audio/transcriptions',
+    json={"model": "ggml-small.en.bin", "audio": audio_data}
+)
+text = response.json()['text']
+print(f"Распознано: {text}")
+
+# LLM - получить ответ
+response = requests.post(
+    'http://192.168.1.144:1234/v1/chat/completions',
+    json={
+        "model": "llama3",
+        "messages": [
+            {"role": "system", "content": "Ты полезный голосовой помощник."},
+            {"role": "user", "content": text}
+        ]
+    }
+)
+answer = response.json()['choices'][0]['message']['content']
+print(f"Ответ: {answer}")
+
+# TTS - синтезировать речь
+response = requests.post(
+    'http://localhost:9001/tts',
+    json={"text": answer, "voice": "en_US-lessac-medium"}
+)
+
+with open('response.wav', 'wb') as f:
+    f.write(base64.b64decode(response.content))
+
+print("Готово! Файл response.wav")
 ```
+
+## 📁 Структура проекта
+
+```
+yajarvis-voice-assistant/
+├── plugins/voice-assistant/
+│   ├── plugin.json      # Конфигурация плагина
+│   └── main.lua         # Логика плагина
+├── docker-compose.yml   # Docker конфигурация
+├── README.md           # Эта документация
+└── API_EXAMPLES.md     # Примеры API вызовов
+```
+
+## 🔧 Тroubleshooting
+
+### Whisper не работает:
+- Проверьте, что модель загружена: `docker exec whisper-small ls -la /models/`
+- Убедитесь, что порт 8080 открыт
+- Проверьте логи: `docker logs whisper-small`
+
+### Piper не отвечает:
+- Перезапустите контейнер: `docker restart piper-tts`
+- Проверьте голосовые модели: `docker exec piper-tts ls -la /models/`
+- Попробуйте другой голос в настройках
+
+### LMStudio недоступен:
+- Убедитесь, что LMStudio запущен на указанном IP
+- Проверьте порт 1234: `telnet 192.168.1.144 1234`
+- Измените IP в настройках плагина
+
+## 📝 Примечания
+
+### Требования к железу:
+- **Whisper Small**: ~2GB VRAM (NVIDIA) или CPU (медленно)
+- **Piper TTS**: ~500MB RAM, быстрый на любом процессоре
+- **LMStudio Llama3**: ~4.7GB VRAM для 8B модели
+
+### Производительность:
+- STT: ~2-5 секунд на аудиофайл (CPU), ~1 секунда (GPU)
+- TTS: ~0.5-2 секунды в зависимости от длины текста
+- LLM: ~3-10 секунд в зависимости от модели и железа
+
+### Безопасность:
+Плагин использует только локальные сервисы. Нет внешних API вызовов!
+
+## 🤝 Contributing
+
+Если хотите улучшить плагин:
+1. Fork репозиторий
+2. Создайте branch (`git checkout -b feature/amazing-feature`)
+3. Commit изменения (`git commit -m 'Добавил amazing feature'`)
+4. Push к branch (`git push origin feature/amazing-feature`)
+5. Откройте Pull Request
 
 ## 📄 Лицензия
 
-MIT License
+Этот проект открыт для использования. Убедитесь, что вы соблюдаете лицензии используемых моделей:
+- Whisper: MIT License
+- Piper: Apache 2.0
+- Llama3: Meta AI License
 
-## 👤 Автор
+## 🙏 Благодарности
 
-Maxized
+- [Whisper](https://github.com/openai/whisper) - OpenAI
+- [Piper TTS](https://github.com/rhasspy/piper) - Rhasspy team
+- [LMStudio](https://lmstudio.ai/) - LM Studio team
+- [YaJarvis](https://github.com/newfpv/YaJarvis) - newfpv
+
+---
+
+**Автор**: Maxized  
+**Версия плагина**: 1.0.0  
+**Дата**: 2026-11-29
