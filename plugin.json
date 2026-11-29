@@ -1,0 +1,19 @@
+{
+  "id": "voice-assistant",
+  "name": "Голосовой ассистент",
+  "version": "1.0.0",
+  "description": "Плагин с распознаванием речи (Whisper), синтезом речи (Piper) и локальным LLM через LMStudio",
+  "author": "Maxized",
+  "homepage": "https://github.com/Maxized/yajarvis-voice-assistant",
+  "kind": "lua",
+  "main": "main.lua",
+  "permissions": ["network", "tools", "commands"],
+  "network_allow": [
+    "192.168.1.144:1234",
+    "localhost:8080",
+    "localhost:9001"
+  ],
+  "api": 1,
+  "category": "assistant",
+  "provides": ["stt", "tts", "llm"]
+}
