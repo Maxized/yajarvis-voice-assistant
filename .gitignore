@@ -1,18 +1,26 @@
-# Models (download separately)
-models/whisper/*.bin
-models/piper/*.onnx
-models/piper/*.model
+# Models - не коммитьте модели, они слишком большие
+models/stt/*
+models/tts/*
+!models/.gitkeep
 
-# Docker volumes
-docker-volumes/
-
-# Logs
+# Temporary files
+*.wav
+*.mp3
+response.wav
+*.tmp
 *.log
 
-# OS files
-.DS_Store
-Thumbs.db
+# Python cache
+__pycache__/
+*.pyc
+.pytest_cache/
 
 # IDE
 .vscode/
 .idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
