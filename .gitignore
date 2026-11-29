@@ -1,26 +1,49 @@
-# Models - не коммитьте модели, они слишком большие
-models/stt/*
-models/tts/*
-!models/.gitkeep
+# Модели (очень большие файлы)
+models/
+*.bin
+*.gguf
+*.onnx
+*.pb
 
-# Temporary files
-*.wav
-*.mp3
-response.wav
-*.tmp
+# Временные файлы Docker
+docker-compose.override.yml
+.docker/
+
+# Лог-файлы
+logs/
 *.log
 
-# Python cache
-__pycache__/
-*.pyc
-.pytest_cache/
+# Кэш и временные данные
+.cache/
+.tmp/
+.temp/
 
-# IDE
+# Python (если используется для тестирования)
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv/
+
+# IDE и редакторы
 .vscode/
 .idea/
 *.swp
 *.swo
+*~
 
-# OS
+# OS files
 .DS_Store
 Thumbs.db
+
+# База данных (если используется)
+*.db
+*.sqlite3
+
+# Скрипты для запуска
+start.sh
+stop.sh
